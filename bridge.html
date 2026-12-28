@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-page="$PAGE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Civ Overlay connection</title>
+  <link rel="icon" href="icon.png">
+  <style>
+    /* The slate of Civ Overlay and the setup page. Gold only while civs reach Twitch. */
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; padding: 16px; font: 15px/1.5 Arial, "Liberation Sans", sans-serif; color: #ececee; background: #2b2c32; }
+    main { padding: 14px 18px 16px; background: #1b1c20; border-left: 6px solid #8d9099; }
+    main.live { border-color: #e8b64a; }
+    h1 { font-size: 20px; line-height: 1.25; }
+    p { margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main aria-live="polite">
+    <h1 id="now">Connecting</h1>
+    <p id="more">Waiting for the setup page on Twitch.</p>
+  </main>
+  <script>
+    "use strict";
+    // Between Civ Overlay on this PC (events, answer) and the extension's setup page (window.opener).
+    const page = document.documentElement.dataset.page, setup = window.opener;
+    let events = null, waiting = false;
+
+    function show(title, more, live = false) {
+      document.querySelector("main").classList.toggle("live", live);
+      for (const [id, text] of [["now", title], ["more", more]]) {
+        const node = document.getElementById(id);
+        if (node.textContent !== text) node.textContent = text;
+      }
+    }
+    const tell = (data) => setup.postMessage({ civOverlay: 1, ...data }, page); // reaches no other site
+    const answer = (problem) => fetch("answer", { method: "POST", body: JSON.stringify({ problem }) }).catch(() => {});
+
+    function listen() {
+      events = new EventSource("events");
+      events.onmessage = (e) => {
+        if (setup.closed || waiting) { // the last message got no answer
+          show("The setup page is closed", "Open it on Twitch again and press Connect there.");
+          answer("gone");
+        }
+        waiting = true;
+        tell({ text: e.data });
+      };
+      events.addEventListener("replaced", () => {
+        events.close();
+        show("Another window took over", "You can close this one.");
+        window.close();
+      });
+      events.onerror = () => { // the browser keeps trying by itself
+        waiting = false;
+        show("Civ Overlay is closed", "Open it again on this PC. This window then reconnects by itself.");
+        tell({ closed: true });
+      };
+    }
+
+    window.addEventListener("message", (e) => {
+      if (e.origin !== page || e.source !== setup || e.data?.civOverlay !== 1) return;
+      if (!events) return listen(); // the setup page's answer to hello
+      waiting = false;
+      const problem = String(e.data.problem ?? "");
+      answer(problem);
+      if (problem) show("Twitch isn't taking the messages", problem);
+      else show("Connected", "Your civs go from this PC to Twitch. Keep this window open while you stream. You can minimise it.", true);
+    });
+    if (setup) tell({ hello: true });
+    else show("Open this from Twitch", "On the extension's setup page, press Connect. It opens this window for you.");
+  </script>
+</body>
+</html>

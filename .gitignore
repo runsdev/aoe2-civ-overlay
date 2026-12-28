@@ -1,0 +1,19 @@
+# Only the streamer program is public. Everything else in this folder stays on this PC.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/streamer.py
+!/bridge.py
+!/bridge.html
+!/icon.png
+!/sending.py
+!/live.py
+!/screen.py
+!/find_emblems.py
+!/match_civs.py
+!/aoe_paths.py
+!/package_streamer.py
+!/listing/
+/listing/*
+!/listing/screenshot-1-hover.png
