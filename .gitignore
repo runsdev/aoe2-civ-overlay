@@ -3,6 +3,9 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/LICENSE
+!/requirements.txt
+!/.github/
 !/streamer.py
 !/bridge.py
 !/bridge.html

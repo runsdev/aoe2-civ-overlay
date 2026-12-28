@@ -32,15 +32,32 @@ The Twitch extension, "AOE2 Civ Tech Tree Overlay", is still being tested. Until
 
 It looks at the top bar and the score of the game window every 2 seconds, and reads the civs from your newest AoE2 recording. It sends the civs and the emblem positions, and no pictures or player names. The program itself only talks to your browser, on your own PC.
 
-## Build the zip yourself
+## Check the download
 
-On Windows, with Python 3.13, NumPy and Pillow:
+From version 0.0.2 on, GitHub builds the zip from the code in this repo and signs a record of it. To check your copy, install [GitHub's command-line tool](https://cli.github.com) and run this in your download folder:
 
 ```
+gh attestation verify civ-overlay-for-streamers.zip -R runsdev/aoe2-civ-overlay
+```
+
+If anyone changed the zip after GitHub built it, the check fails. The steps of the build are in [build.yml](.github/workflows/build.yml).
+
+The only `.exe` in the zip is Python's own, signed by the Python Software Foundation. Civ Overlay's own code sits next to it as readable text, in `app\program`.
+
+## Build the zip yourself
+
+On Windows, with Python 3.13:
+
+```
+python -m pip install -r requirements.txt
 python -X utf8 package_streamer.py
 ```
 
 The zip has its own copy of Python. It contains no files from the game: the program reads the emblems from the streamer's own installation.
+
+## License
+
+The code is under the [MIT license](LICENSE). The game pictures in the screenshot belong to Microsoft and aren't part of it. Python, NumPy and Pillow come in the zip under their own licenses, which are in `app\licenses`.
 
 ## Notice
 

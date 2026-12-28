@@ -127,6 +127,7 @@ def build(folder):
         shutil.copyfile(HERE / name, app / "program" / name)
     licenses = app / "licenses"
     licenses.mkdir()
+    shutil.copyfile(HERE / "LICENSE", licenses / "Civ Overlay.txt")
     shutil.copyfile(PYTHON / "LICENSE.txt", licenses / "Python.txt")
     site = Path(find_spec("numpy").origin).parent.parent
     for info in (*site.glob("numpy-*.dist-info"), *site.glob("pillow-*.dist-info")):
